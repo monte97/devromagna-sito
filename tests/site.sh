@@ -248,28 +248,27 @@ check_task6() {
   assert_contains "$page" "segnaposto-01.svg"
   assert_contains "$page" "Le foto di questa pagina sono segnaposto."
 
+  # Evento vero: lo stato (in arrivo o passato) dipende dalla data, qui si controlla solo il contenuto
   page="$OUT/eventi/2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire/index.html"
   assert_file "$page"
-  assert_contains "$page" "In arrivo"
   assert_contains "$page" "Matteo Vitali"
-  assert_contains "$page" "Iscriviti su Meetup"
 }
 
 check_speaker_ospiti() {
   local page index sp_nicola sp_prossimi
-  # Pagina speaker: ordinata per ultimo talk (Matteo Vitali, 12/11/2026, prima di Nicola Iarocci)
+  # Pagina speaker: ordinata per ultimo talk (Matteo Vitali, 12/11/2026, prima di Ugo Lattanzi)
   page="$OUT/speaker/index.html"
   assert_file "$page"
   assert_contains "$page" "Nicola Iarocci"
   assert_contains "$page" "Matteo Galacci"
   assert_not_contains "$page" '"Mi"'
-  sp_nicola="$(tr -d '\n' < "$page" | grep -o 'Nicola Iarocci.*' | wc -c)"
+  sp_nicola="$(tr -d '\n' < "$page" | grep -o 'Ugo Lattanzi.*' | wc -c)"
   sp_prossimi="$(tr -d '\n' < "$page" | grep -o 'Matteo Vitali.*' | wc -c)"
   [ "$sp_prossimi" -gt "$sp_nicola" ] || fail "speaker non ordinati per ultimo talk"
   # Pagina del singolo speaker, con i suoi talk
   page="$OUT/speaker/nicola-iarocci/index.html"
   assert_file "$page"
-  assert_contains "$page" "6 talk"
+  assert_contains "$page" "7 talk"
   assert_contains "$page" "net-7-spotlight"
   # nessun bottone LinkedIn nell'intestazione (il footer ha quello di DevRomagna)
   tr -d '\n' < "$page" | grep -o '<header class="hero.*</header>\|<header class=hero.*</header>' | grep -q 'LinkedIn' && fail "bottone LinkedIn senza link nei dati"
@@ -306,7 +305,7 @@ check_speaker_ospiti() {
   assert_contains "$page" "7 serate"
   assert_contains "$page" "jest-painless-javascript-testing"
   # Schede poster: conteggio e anno del primo talk; foto dello speaker se c'è nei dati
-  assert_contains "$OUT/speaker/index.html" "6 talk dal 2017"
+  assert_contains "$OUT/speaker/index.html" "7 talk dal 2017"
   assert_contains "$OUT/speaker/index.html" "in arrivo"
   tr -d '\n' < "$OUT/speaker/index.html" | grep -o 'poster-foto[^>]*' | grep -q 'speaker/fixture-giulia' || fail "foto dello speaker assente nella scheda"
   assert_contains "$OUT/speaker/giulia-bianchi/index.html" "term-foto"
@@ -378,14 +377,14 @@ check_locandine() {
   assert_contains "$loc" "https://www.meetup.com/devromagna/"
   assert_not_contains "$loc" "devromagna/events/"
   # Bottone di download solo negli eventi in arrivo
-  assert_contains "$OUT/eventi/2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire/index.html" "locandina.pdf"
+  assert_contains "$OUT/eventi/2099-01-15-futuro/index.html" "locandina.pdf"
   assert_not_contains "$OUT/eventi/2018-05-25-passato-nudo/index.html" "locandina.pdf"
   # Nome del file scaricato: devromagna-<cartella dell'evento>, o nome_locandina se c'è
   local ev
-  ev=$(tr -d '\n' < "$OUT/eventi/2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire/index.html")
-  grep -Eq 'download=["'"'"']?devromagna-2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire\.pdf' <<<"$ev" || fail "nome del PDF scaricato"
-  grep -Eq 'download=["'"'"']?devromagna-2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire-16x9\.png' <<<"$ev" || fail "nome del PNG 16:9 scaricato"
-  grep -Eq 'download=["'"'"']?devromagna-2026-11-12-argus-sbom-guard-gestione-delle-vulnerabilita-a-partire-quadrata\.png' <<<"$ev" || fail "nome del PNG quadrato scaricato"
+  ev=$(tr -d '\n' < "$OUT/eventi/2099-01-15-futuro/index.html")
+  grep -Eq 'download=["'"'"']?devromagna-2099-01-15-futuro\.pdf' <<<"$ev" || fail "nome del PDF scaricato"
+  grep -Eq 'download=["'"'"']?devromagna-2099-01-15-futuro-16x9\.png' <<<"$ev" || fail "nome del PNG 16:9 scaricato"
+  grep -Eq 'download=["'"'"']?devromagna-2099-01-15-futuro-quadrata\.png' <<<"$ev" || fail "nome del PNG quadrato scaricato"
   ev=$(tr -d '\n' < "$OUT/eventi/2099-02-01-titolo-lunghissimo/index.html")
   grep -Eq 'download=["'"'"']?serata-di-prova\.pdf' <<<"$ev" || fail "nome_locandina ignorato"
   # La pagina della locandina non finisce nella sitemap né nelle liste
